@@ -1,0 +1,19 @@
+# Patterns excluded when `helm package` builds the published chart tarball.
+# Without this file Helm packages EVERYTHING under app/ — which is how the CI fixtures ended up
+# shipping inside the chart that every consumer pulls from OCI.
+
+# CI test fixtures: consumed only by this repo's own pipeline (helm lint / helm template +
+# kubeconform, the `for v in ci/*-values.yaml` loop). They describe chart SHAPES for testing and
+# have no business inside the published artifact.
+ci/
+
+# VCS, editor and OS noise — never part of a chart.
+.git/
+.gitignore
+.idea/
+.vscode/
+*.swp
+.DS_Store
+
+# Packaged charts, in case one is built in place.
+*.tgz
