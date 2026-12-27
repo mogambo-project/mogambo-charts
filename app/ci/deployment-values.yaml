@@ -1,0 +1,38 @@
+# CI fixture — the Deployment branch, with everything a stateless unit can switch on:
+# Service + HTTPRoute + HPA + probes + resources.
+#
+# Named after the SHAPE it exercises, not after any real service: this repo publishes one generic
+# chart and must stay ignorant of which microservices exist. Every value below is invented.
+# Consumed by the `for v in ci/*-values.yaml` loop in the chart pipeline (helm lint -> helm template
+# -> kubeconform). Never deployed anywhere.
+app: demo-web
+versionLine: "1-0"
+kind: Deployment
+image:
+  repository: example/demo-web
+  tag: "1.0.0-1"
+containerPort: 8079
+env:                       # just proves env rendering works — names are deliberately generic
+  FEATURE_FLAG: "true"
+  UPSTREAM_URL: "http://demo-api"
+resources:
+  requests: { cpu: "20m", memory: "64Mi" }
+  limits:   { memory: "256Mi" }
+probes:
+  readiness: { httpGet: { path: /, port: 8079 } }
+  liveness:  { tcpSocket: { port: 8079 } }
+service:
+  enabled: true
+  type: ClusterIP
+  port: 80
+  targetPort: 8079
+route:
+  enabled: true
+  gateway: mogambo
+  host: demo.localtest.me
+  path: /
+hpa:
+  enabled: true
+  min: 2
+  max: 4
+  targetCPU: 80

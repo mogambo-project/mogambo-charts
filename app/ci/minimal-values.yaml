@@ -1,0 +1,19 @@
+# CI fixture — the BARE MINIMUM: a unit with every optional feature switched off.
+#
+# The other two fixtures turn almost everything on, so they never prove the opposite case. This one
+# does: no Service, no HTTPRoute, no HPA, no VPA, no persistence, no ConfigMap, no Secret, no probes.
+# It catches the classic shared-chart bug — a template that assumes an optional block exists and
+# explodes (or renders an empty/invalid object) when it doesn't.
+#
+# Named after the SHAPE it exercises, not after any real service. Every value below is invented.
+# Consumed by the `for v in ci/*-values.yaml` loop in the chart pipeline. Never deployed anywhere.
+app: demo-minimal
+kind: Deployment
+image:
+  repository: example/demo-minimal
+  tag: "1.0"
+containerPort: 8080
+
+# service defaults to enabled:true in values.yaml — turning it OFF is the whole point of this fixture
+service:
+  enabled: false

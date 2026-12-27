@@ -1,0 +1,29 @@
+# CI fixture — the StatefulSet branch: persistence + headless Service + VPA + a Secret.
+#
+# Named after the SHAPE it exercises, not after any real service. Every value below is invented.
+# A stateful singleton sets BOTH `app` (container name + labels) and `fullnameOverride` (pins the
+# object name instead of deriving it from the version line) — this fixture covers that combination.
+# Consumed by the `for v in ci/*-values.yaml` loop in the chart pipeline. Never deployed anywhere.
+app: demo-db
+fullnameOverride: demo-db
+kind: StatefulSet
+image:
+  repository: example/demo-db
+  tag: "1.0"
+containerPort: 5432
+envFrom:
+  - secretRef: { name: demo-db }
+service:
+  enabled: true
+  port: 5432
+  targetPort: 5432
+  headless: true
+persistence:
+  enabled: true
+  size: 1Gi
+  mountPath: /var/lib/data
+vpa:
+  enabled: true
+  updateMode: "Off"
+secrets:
+  PASSWORD: "example"
